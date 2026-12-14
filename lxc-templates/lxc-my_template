@@ -76,7 +76,7 @@ fi
 
 echo "#!/bin/sh" > $T_PX/etc/rc.d/rc.keymap
 echo "# Load the keyboard map.  More maps are in /usr/share/kbd/keymaps." \
-  >> $T_PX/etc/rc.d/rc.keymap
+  >> $T_PX/etcgit config --global user.name "/rc.d/rc.keymap
 echo "if [ -x /usr/bin/loadkeys ]; then" >> $T_PX/etc/rc.d/rc.keymap
 echo " /usr/bin/loadkeys us" >> $T_PX/etc/rc.d/rc.keymap
 echo "fi" >> $T_PX/etc/rc.d/rc.keymap
@@ -219,7 +219,7 @@ cat <<EOF > $CONF/slackpkg.conf
 ARCH=$arch
 TEMP=$cache/cache-$release-$arch
 WORKDIR=$cache/slackpkg-$release-$arch
-WGETFLAGS="--passive-ftp"
+WGETFLAGS="--passive-ftp -4"
 DELALL=off
 CHECKMD5=on
 CHECKGPG=on
@@ -328,7 +328,19 @@ fi
 # clean previous installs
 rm -fR $ROOT/*
 
-slackpkg -default_answer=n update
+OUTPUT=$(slackpkg -default_answer=n update 2>&1)
+RET=$?
+echo "$OUTPUT"
+if echo "$OUTPUT" | grep -q "Your slackpkg.conf is outdated"; then
+  echo
+  echo "ERROR: check that the slackpkg version in lxc-my_template is 16.x. Aborting." >&2
+  echo
+  exit 1
+fi
+if [ "$RET" -ne 0 ]; then
+  echo "ERROR: slackpkg update failed. Aborting." >&2
+  exit "$RET"
+fi
 slackpkg install-template $TEMPLATE
 
 # save a copy of the slackpkg template in the container conf dir
