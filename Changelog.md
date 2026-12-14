@@ -1,5 +1,8 @@
 # Changelog
 
+- Dec 14, 2026
+  - DOMAIN variable grabbed from hostname command in my_lxc-common
+
 - Sep 29, 2026
   - Added cgroup v2 support. Thanks to 0XBF
   - lxc-my_template: Update version in the generated slackpkg.conf, changed mirror,
@@ -20,7 +23,7 @@
   - Number of processors determined dinamically in my_lxc-turn_into_unprivileged
 
 - Mar 8, 2025
-  - added slackpkg+ to slackware-current template 
+  - added slackpkg+ to slackware-current template
 
 - Jan 13, 2025
   - Trick to fake a systemd cgroup mount on lxcctl
