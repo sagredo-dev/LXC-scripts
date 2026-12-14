@@ -60,11 +60,11 @@ if [ -d $T_PX/usr/src/linux ]; then
 fi
 if [ ! -d $T_PX/proc ]; then
   mkdir $T_PX/proc
-  chown root.root $T_PX/proc
+  chown root:root $T_PX/proc
 fi
 if [ ! -d $T_PX/sys ]; then
   mkdir $T_PX/sys
-  chown root.root $T_PX/sys
+  chown root:root $T_PX/sys
 fi
 chmod 1777 $T_PX/tmp
 if [ ! -d $T_PX/var/spool/mail ]; then
