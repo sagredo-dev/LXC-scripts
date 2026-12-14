@@ -2,6 +2,8 @@
 
 - Dec 14, 2026
   - DOMAIN variable grabbed from hostname command in my_lxc-common
+  - several fixes in lxc-my_template
+  - added setup.sh script
 
 - Sep 29, 2026
   - Added cgroup v2 support. Thanks to 0XBF
