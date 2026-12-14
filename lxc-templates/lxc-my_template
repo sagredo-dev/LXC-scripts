@@ -70,7 +70,7 @@ chmod 1777 $T_PX/tmp
 if [ ! -d $T_PX/var/spool/mail ]; then
   mkdir -p $T_PX/var/spool/mail
   chmod 755 $T_PX/var/spool
-  chown root.mail $T_PX/var/spool/mail
+  chown root:mail $T_PX/var/spool/mail
   chmod 1777 $T_PX/var/spool/mail
 fi
 
