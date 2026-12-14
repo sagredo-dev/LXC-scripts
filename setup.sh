@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # setup script by Roberto Puzzanghera https://notes.sagredo.eu
-# more infor here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
+# more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 
 BINDIR="/usr/local/bin"
 RCD_DIR="/usr/local/etc/rc.d"
