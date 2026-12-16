@@ -4,8 +4,12 @@
 # More info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 #
 
-LXC_PATH=/lxc       # where to store LXC containers
-USE_CGROUP=1        # use cgroup v2 limits?
+# use cgroup v2 limits?
+USE_CGROUP=1
+
+# where to store LXC containers (grabbed from /etc/lxc/lxc.conf. /lxc is default)
+LXC_PATH=$(sed -n 's/^[[:space:]]*lxc\.lxcpath[[:space:]]*=[[:space:]]*//p' /etc/lxc/lxc.conf | tail -n 1)
+LXC_PATH=${LXC_PATH:-/lxc}
 
 HOSTNAME=$(hostname)
 # DOMAIN is the default domain grabbed from the hostname
