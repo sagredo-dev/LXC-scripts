@@ -6,6 +6,40 @@
 BINDIR="/usr/local/bin"
 RCD_DIR="/usr/local/etc/rc.d"
 
+# If set = 1 then overwrite the file without asking
+OVERWRITE_ALL=0
+
+check_file() {
+  FILE="$1"
+
+  if [ -e "$FILE" ]; then
+    # If user already chose "overwrite all", skip the question
+    if [ "$OVERWRITE_ALL" -eq 1 ]; then
+      return 0
+    fi
+
+    echo "File '$FILE' already exists. Overwrite (N default)? y/N/a=all "
+    read RESPONSE
+
+    case "$RESPONSE" in
+      y|Y)
+        return 0
+        ;;
+      a|A)
+        OVERWRITE_ALL=1
+        return 0
+        ;;
+      *)
+        echo "File $FILE already existing, skipping"
+        return 1
+        ;;
+    esac
+  fi
+
+  # File does not exist: allow caller to proceed
+  return 0
+}
+
 install_bin() {
   for file in bin/lx*; do
     install -m 755 "$file" ${BINDIR}/
@@ -17,6 +51,10 @@ install_bin() {
 }
 
 install_conf() {
+  if check_file "/etc/lxc/lxc.conf"; then
+    echo "lxc.lxcpath = /lxc" > /etc/lxc/lxc.conf
+  fi
+
   for file in conf/*; do
     cp "$file" /etc/lxc/
   done
@@ -29,7 +67,9 @@ install_slackpkg_templates() {
   fi
 
   for file in slackpkg-templates/*; do
-    install -m 755 "$file" /etc/slackpkg/templates/
+    if check_file "$file"; then
+      install -m 755 "$file" /etc/slackpkg/templates/
+    fi
   done
 }
 
@@ -40,12 +80,16 @@ install_lxc_template() {
   fi
 
   for file in lxc-templates/*; do
-    install -m 755 "$file" /usr/share/lxc/templates/
+    if check_file "$file"; then
+      install -m 755 "$file" /usr/share/lxc/templates/
+    fi
   done
 }
 
 install_rc() {
-  install -m 755 "rc.d/rc.lxc-bridge" $RCD_DIR
+  if check_file "$rc.d/rc.lxc-bridge"; then
+    install -m 755 "rc.d/rc.lxc-bridge" $RCD_DIR
+  fi
 }
 
 install_uidmapshift() {
@@ -56,7 +100,6 @@ install_uidmapshift() {
 install_slackpkg_templates
 install_lxc_template
 install_conf
-echo "lxc.lxcpath = /lxc" > /etc/lxc/lxc.conf
 install_bin
 install_uidmapshift
 install_rc
