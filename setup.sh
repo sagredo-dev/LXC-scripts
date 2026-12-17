@@ -81,8 +81,6 @@ install_conf() {
     echo "lxc.lxcpath = ${LXCDIR}" >> "$LXC_CONF"
   fi
 
-
-
   # install all files in conf/ dir
   for file in conf/*; do
     if check_file $file; then
