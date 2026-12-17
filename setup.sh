@@ -3,12 +3,21 @@
 # setup script by Roberto Puzzanghera https://notes.sagredo.eu
 # more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 
+# Where to install the containers
+LXCDIR="/lxc"
+# Where to install the ninaries
 BINDIR="/usr/local/bin"
+# Where to install rc.lxc-bridge
 RCD_DIR="/usr/local/etc/rc.d"
+# lxc.conf path
+LXC_CONF="/etc/lxc/lxc.conf"
 
 # If set = 1 then overwrite the file without asking
 OVERWRITE_ALL=0
 
+# @return
+#       0 to overwrite or if file doesn't exist
+#       1 to leave the file intact
 check_file() {
   FILE="$1"
 
@@ -51,12 +60,34 @@ install_bin() {
 }
 
 install_conf() {
-  if check_file "/etc/lxc/lxc.conf"; then
-    echo "lxc.lxcpath = /lxc" > /etc/lxc/lxc.conf
+  # set lxc.lxcpath. If already set, ask and then replace the current value
+  if grep -q '^[[:space:]]*lxc\.lxcpath[[:space:]]*=' "$LXC_CONF"; then
+    echo "lxc.lxcpath is already configured in $LXC_CONF"
+    printf "Overwrite with '%s'? [y/N] " "$LXCDIR"
+    read -r answer
+
+    case "$answer" in
+      y|Y|yes|YES)
+        sed "s|^[[:space:]]*lxc\.lxcpath[[:space:]]*=.*|lxc.lxcpath = ${LXCDIR}|" "$LXC_CONF" > "$LXC_CONF.tmp" &&
+          cat "$LXC_CONF.tmp" > "$LXC_CONF" &&
+          rm -f "$LXC_CONF.tmp"
+        ;;
+      *)
+        echo "Keeping existing lxc.lxcpath"
+        ;;
+    esac
+  else
+    # if lxc.lxcpath is not set it is added automatically
+    echo "lxc.lxcpath = ${LXCDIR}" >> "$LXC_CONF"
   fi
 
+
+
+  # install all files in conf/ dir
   for file in conf/*; do
-    cp "$file" /etc/lxc/
+    if check_file $file; then
+      cp "$file" /etc/lxc/
+    fi
   done
 }
 
@@ -87,7 +118,7 @@ install_lxc_template() {
 }
 
 install_rc() {
-  if check_file "$rc.d/rc.lxc-bridge"; then
+  if check_file "rc.d/rc.lxc-bridge"; then
     install -m 755 "rc.d/rc.lxc-bridge" $RCD_DIR
   fi
 }
