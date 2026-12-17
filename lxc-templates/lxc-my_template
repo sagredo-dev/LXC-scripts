@@ -76,7 +76,7 @@ fi
 
 echo "#!/bin/sh" > $T_PX/etc/rc.d/rc.keymap
 echo "# Load the keyboard map.  More maps are in /usr/share/kbd/keymaps." \
-  >> $T_PX/etcgit config --global user.name "/rc.d/rc.keymap
+  >> $T_PX/etc/rc.d/rc.keymap
 echo "if [ -x /usr/bin/loadkeys ]; then" >> $T_PX/etc/rc.d/rc.keymap
 echo " /usr/bin/loadkeys us" >> $T_PX/etc/rc.d/rc.keymap
 echo "fi" >> $T_PX/etc/rc.d/rc.keymap
