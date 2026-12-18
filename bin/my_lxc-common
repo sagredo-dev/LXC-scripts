@@ -4,9 +4,6 @@
 # More info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 #
 
-# use cgroup v2 limits?
-USE_CGROUP=1
-
 # where to store LXC containers (grabbed from /etc/lxc/lxc.conf. /lxc is default)
 LXC_PATH=$(sed -n 's/^[[:space:]]*lxc\.lxcpath[[:space:]]*=[[:space:]]*//p' /etc/lxc/lxc.conf | tail -n 1)
 LXC_PATH=${LXC_PATH:-/lxc}
@@ -17,6 +14,13 @@ case "$HOSTNAME" in
   *.*) DOMAIN=${HOSTNAME#*.} ;;
   *)   DOMAIN="" ;;
 esac
+
+# Look at /etc/default/cgroups to decide if use cgroup v2 limits
+if grep -q '^[[:space:]]*CGROUPS_VERSION[[:space:]]*=[[:space:]]*2[[:space:]]*$' /etc/default/cgroups; then
+  USE_CGROUP=1
+else
+  USE_CGROUP=0
+fi
 
 ########################################################################################
 
