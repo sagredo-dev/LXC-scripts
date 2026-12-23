@@ -16,7 +16,9 @@ NS_PORT=53
 ##########################################################################
 
 # Flush nat table
-$NFT delete table ip nat
+if $NFT list table inet nat >/dev/null 2>&1; then
+  $NFT delete table ip nat
+fi
 
 # Create tables and chains
 $NFT add table ip nat
