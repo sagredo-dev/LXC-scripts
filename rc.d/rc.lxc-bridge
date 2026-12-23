@@ -17,8 +17,9 @@ LXCBR_IPv4_PREFIX="24"
 LXCBR_NAT_NET6="fd00:dead:beef::"
 LXCBR_IPv6="${LXCBR_NAT_NET6}1"
 LXCBR_IPv6_PREFIX="64"
-IPv6=1
+IPv6=0
 PATH=/sbin:/usr/sbin:$PATH
+NFT="/usr/sbin/nft"
 
 start()
 {
@@ -49,25 +50,27 @@ start()
 
     # Erase existing table/rules
     echo "Deleting inet nat table..."
-    nft delete table inet nat
+    if $NFT list table inet nat >/dev/null 2>&1; then
+      $NFT delete table inet nat
+    fi
     echo "Remember to create again the nat rules."
     # Create nat table for IPv4 and IPv6
-    nft add table inet nat
+    $NFT add table inet nat
     # Add a prerouting chain for IPv4 and IPv6 NAT
-    nft add chain inet nat prerouting  '{ type nat hook prerouting priority 0 ; }'
+    $NFT add chain inet nat prerouting  '{ type nat hook prerouting priority 0 ; }'
     # Add a postrouting chain for IPv4 and IPv6 NAT
-    nft add chain inet nat postrouting '{ type nat hook postrouting priority 100 ; }'
+    $NFT add chain inet nat postrouting '{ type nat hook postrouting priority 100 ; }'
 
     # NAT IPv4
     # Add a masquerading rule for IPv4 (eth0 interface and 10.0.0.0/24 subnet)
     # This will get the container to exit with the external ip address
-    nft add  rule inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip saddr ${LXCBR_NAT_NET}.0/$LXCBR_IPv4_PREFIX masquerade
+    $NFT add  rule inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip saddr ${LXCBR_NAT_NET}.0/$LXCBR_IPv4_PREFIX masquerade
 
     # NAT66 IPv6
     if [ "$IPv6" = "1" ]; then
       # Add a masquerading rule for IPv6 (eth0 interface and fd00:dead:beef::/64 subnet)
       # This will get the container to exit with the external ip address
-      nft add rule  inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip6 saddr ${LXCBR_NAT_NET6}/$LXCBR_IPv6_PREFIX masquerade
+      $NFT add rule  inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip6 saddr ${LXCBR_NAT_NET6}/$LXCBR_IPv6_PREFIX masquerade
     fi
   fi
 }
