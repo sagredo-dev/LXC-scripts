@@ -6,33 +6,55 @@
 #
 
 # Default variables. You can overwrite them passing options to the command
-MIRROR=https://mirrors.slackware.com/slackware
-GW=10.0.0.1                  # gateway
-SLACKPKG_TEMPLATE=current    # slackpkg template (pkg list). Alternative: my_minimal
-LXC_TEMPLATE=my_template     # lxc template. Use "slackware" to load /usr/share/lxc/templates/lxc-slackware
-                             #               Use "download" to download an image (net config and other options ignored in that case)
-RELEASE=current              # Release
-DHCP=no	                     # Put yes if you want DHCP
 
-############################################################################# do not touch below this line
+# mirror
+MIRROR=${MIRROR:-https://mirrors.slackware.com/slackware}
+
+# gateway
+GW=10.0.0.1
+if ip link show lxcbr0 >/dev/null 2>&1; then
+  GW=$(ip -4 addr show dev lxcbr0 | awk '/inet / {sub(/\/.*/, "", $2); print $2; exit}')
+  GW=${GW:-10.0.0.1}
+fi
+
+# slackpkg template (pkg list). Alternative: my_minimal
+SLACKPKG_TEMPLATE=${SLACKPKG_TEMPLATE:-15.0}
+
+# lxc template. Use "slackware" to load /usr/share/lxc/templates/lxc-slackware
+# Use "download" to download an image (net config and other options ignored in that case)
+LXC_TEMPLATE=${LXC_TEMPLATE:-my_template}
+
+# Release
+RELEASE=${RELEASE:-15.0}
+
+# Put yes if you want DHCP
+DHCP=${DHCP:-no}
+
+
+# --------------- do not touch below this line -------------------------------------------------------
 
 . my_lxc-common
 
 function usage() {
   echo "Usage: $0 script takes the following options:
   -n  <name>              Set container name to use. **Required**
-  -r  <release>           Set Slackware release to use. Default: 15.0
-  -s  <slackpkg-template> slackpkg template (pkg list). Default: \"15.0\". Alternative: \"my_minimal\"
-  -t  <lxc-template>      Set lxc template to use. Default: \"my_template\".
-                          Use \"slackware\" to load /usr/share/lxc/templates/lxc-slackware
-                          Use \"download\" to load /usr/share/lxc/templates/lxc-download (no net configuration will be done in this case)
-  -m  <mirror>            Set mirror to use. If not set the one specified in the lxc template will be used
-  -o  <domain>            Domain
-  -d                      Use DHCP. Ignored if -i <ip> is passed
-  -i  <ip>                IP address of the container
-  -g  <gw>                Gateway
-  -u  <user>              Set the system user that will own the container. If not declared the container will be privileged
-  -h                      Print help options and exit"
+  -r  <release>           Set Slackware release to use. Default: \"${RELEASE}\".
+  -s  <slackpkg-template> slackpkg template (pkg list). Default: \"${SLACKPKG_TEMPLATE}\". Alternative: \"my_minimal\".
+  -t  <lxc-template>      Set lxc template to use. Default: \"${LXC_TEMPLATE}\".
+                          Use \"slackware\" to load /usr/share/lxc/templates/lxc-slackware.
+                          Use \"download\" to load /usr/share/lxc/templates/lxc-download (no net configuration will be done in this case).
+  -m  <mirror>            Set mirror to use. If not set the one specified in the lxc template will be used.
+  -o  <domain>            Domain. Default: \"${DOMAIN}\".
+  -d                      Use DHCP. Ignored if -i <ip> is passed. Default: \"${DHCP}\".
+  -i  <ip>                IP address of the container.
+  -g  <gw>                Gateway. Default: \"${GW}\".
+  -u  <user>              Set the system user that will own the container. If not declared the container will be privileged.
+  -h                      Print help options and exit".
+
+  echo
+  echo "You can overwrite default variables by passing them to the program. For example:"
+  echo "RELEASE=current $0 <other-options>"
+  echo
 }
 
 # Define the flags the user can pass to the script
