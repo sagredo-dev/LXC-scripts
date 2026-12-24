@@ -4,13 +4,13 @@
 # more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 
 # Where to install the containers
-LXCDIR=${1:-/lxc}
+LXCDIR=${LXCDIR:-/lxc}
 # Where to install the binaries
-BINDIR=${1:-/usr/local/bin}
+BINDIR=${BINDIR:-/usr/local/bin}
 # Where to install rc.lxc-bridge
-RCD_DIR=${1:-/usr/local/etc/rc.d}
+RCD_DIR=${RCD_DIR:-/usr/local/etc/rc.d}
 # lxc.conf path
-LXC_CONF=${1:-/etc/lxc/lxc.conf}
+LXC_CONF=${LXC_CONF:-/etc/lxc/lxc.conf}
 
 # ------------------------------------------------------------------
 
