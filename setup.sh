@@ -4,13 +4,15 @@
 # more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 
 # Where to install the containers
-LXCDIR="/lxc"
-# Where to install the ninaries
-BINDIR="/usr/local/bin"
+LXCDIR=${1:-/lxc}
+# Where to install the binaries
+BINDIR=${1:-/usr/local/bin}
 # Where to install rc.lxc-bridge
-RCD_DIR="/usr/local/etc/rc.d"
+RCD_DIR=${1:-/usr/local/etc/rc.d}
 # lxc.conf path
-LXC_CONF="/etc/lxc/lxc.conf"
+LXC_CONF=${1:-/etc/lxc/lxc.conf}
+
+# ------------------------------------------------------------------
 
 # If set = 1 then overwrite the file without asking
 OVERWRITE_ALL=0
