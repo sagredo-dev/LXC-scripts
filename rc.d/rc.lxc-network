@@ -1,0 +1,108 @@
+#!/bin/bash
+
+# Load network configuration
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$SCRIPT_DIR/lxc-network.conf"
+
+
+# Enable IPv4 forwarding
+echo 1 > /proc/sys/net/ipv4/ip_forward
+
+# IPv6 forwarding and routing
+if [ "$IPv6" = "1" ]; then
+  # Enable IPv6 forwarding
+  echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
+
+  # Enable NDP proxy on the external interface
+  echo 1 > /proc/sys/net/ipv6/conf/$DEFAULT_ROUTE_DEVICE/proxy_ndp
+
+  # Configure public IPv6 addresses for containers
+  for ID in $LXCBR_IPv6_HOSTS; do
+    IP6="${LXCBR_PUBLIC6}${ID}"
+
+    ip -6 route replace "$IP6/128" dev "$LXCBR_NAME"
+    ip -6 neigh replace proxy "$IP6" dev "$DEFAULT_ROUTE_DEVICE"
+  done
+fi
+
+
+# ------- nftables init
+
+# Create inet nat table
+if ! $NFT list table inet nat >/dev/null 2>&1; then
+  $NFT add table inet nat
+fi
+
+# Create or flush PREROUTING chain
+if $NFT list chain inet nat prerouting >/dev/null 2>&1; then
+  $NFT flush chain inet nat prerouting
+else
+  $NFT add chain inet nat prerouting '{ type nat hook prerouting priority 0; }'
+fi
+
+# Create or flush POSTROUTING chain
+if $NFT list chain inet nat postrouting >/dev/null 2>&1; then
+  $NFT flush chain inet nat postrouting
+else
+  $NFT add chain inet nat postrouting '{ type nat hook postrouting priority 100; }'
+fi
+
+
+# ----------- masquerading
+
+# NAT IPv4
+$NFT add rule inet nat postrouting \
+  ip saddr "$VNET" \
+  oifname "$DEFAULT_ROUTE_DEVICE" masquerade
+
+# NAT66 IPv6
+if [ "$IPv6" = "1" ] && [ "$IPv6_NAT" = "1" ]; then
+  $NFT add rule inet nat postrouting \
+    ip6 saddr "$VNET6" \
+    oifname "$DEFAULT_ROUTE_DEVICE" masquerade
+fi
+
+
+# nat $PORT $DESTINATION_IP $MESSAGE
+function nat() {
+  if [ "$3" = "" ]; then
+    echo "Missing Message"
+    exit 1
+  else echo IPv4: $3
+  fi
+
+  if [ "$1" = "" ]; then
+    echo "Missing PORT"
+    exit 1
+  fi
+
+  if [ "$2" = "" ]; then
+    echo "Missing destination IP"
+    exit 1
+  fi
+
+  $NFT add rule inet nat prerouting ip saddr != $VNET tcp dport $1 counter dnat to $2
+  $NFT add rule inet nat prerouting ip saddr != $VNET udp dport $1 counter dnat to $2
+}
+
+# nat6 $PORT $DESTINATION_IP $MESSAGE
+function nat6() {
+  if [ "$3" = "" ]; then
+    echo "Missing Message"
+    exit 1
+  else echo IPv6: $3
+  fi
+
+  if [ "$1" = "" ]; then
+    echo "Missing PORT"
+    exit 1
+  fi
+
+  if [ "$2" = "" ]; then
+    echo "Missing destination IP"
+    exit 1
+  fi
+
+  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 tcp dport $1 counter dnat to $2
+  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 udp dport $1 counter dnat to $2
+}

@@ -118,9 +118,10 @@ install_lxc_template() {
 }
 
 install_rc() {
-  if check_file "rc.d/rc.lxc-bridge"; then
-    install -m 755 "rc.d/rc.lxc-bridge" $RCD_DIR
-  fi
+  for file in lxc-templates/*; do
+    install -m 755 "$file" $RCD_DIR
+  done
+  chmod -x $RCD_DIR/*.conf
 }
 
 install_uidmapshift() {

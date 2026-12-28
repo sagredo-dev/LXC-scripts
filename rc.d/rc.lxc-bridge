@@ -1,76 +1,32 @@
 #!/bin/sh
 #
-# IPv6 addition and nft migration by Roberto Puzzanghera https://notes.sagredo.eu (2025)
+# brige setup by Roberto Puzzanghera https://notes.sagredo.eu
 #
-# Set up a bridge and a NAT/NAT66 network hanging off it.
-# Set IPv6=1 if you have a /128 prefix and cannot use more than 1 single IPv6 address
-#
-# Below, set LXCBR_NAME to desired bridge interface name
-#        set LXCBR_NAT_NET  for desired NAT   network address for IPv4
-#        set LXCBR_NAT_NET6 for desired NAT66 network address for IPv6
 
-DEFAULT_ROUTE_DEVICE=$(/sbin/route | grep default | awk '{print $8}'|uniq)
-LXCBR_NAME="lxcbr0"
-LXCBR_NAT_NET="10.0.0" # just use 10.0.0 for 10.0.0.0
-LXCBR_IPv4="${LXCBR_NAT_NET}.1"
-LXCBR_IPv4_PREFIX="24"
-LXCBR_NAT_NET6="fd00:dead:beef::"
-LXCBR_IPv6="${LXCBR_NAT_NET6}1"
-LXCBR_IPv6_PREFIX="64"
-IPv6=0
-PATH=/sbin:/usr/sbin:$PATH
-NFT="/usr/sbin/nft"
+
+# Load network configuration
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$SCRIPT_DIR/lxc-network.conf"
 
 start()
 {
   if ip link show type bridge |grep $LXCBR_NAME 1>/dev/null 2>/dev/null ; then
     echo "$LXCBR_NAME already exists"
   else
-    echo "Setting up $LXCBR_NAME on $DEFAULT_ROUTE_DEVICE ..."
-
-    # Enable forwarding
-    # IPv4
-    echo 1 > /proc/sys/net/ipv4/ip_forward
-    # IPv6
-    if [ "$IPv6" = "1" ]; then
-      echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
-    fi
+    echo "Setting up $LXCBR_NAME ..."
 
     # Create the bridge
     ip link add name $LXCBR_NAME type bridge
+
     # Put bridge up
     ip link set $LXCBR_NAME up
 
     # assign IPv4 to the bridge
     ip addr add $LXCBR_IPv4/$LXCBR_IPv4_PREFIX dev $LXCBR_NAME
+
     # assign IPv6 to the bridge
     if [ "$IPv6" = "1" ]; then
       ip -6 addr add $LXCBR_IPv6/$LXCBR_IPv6_PREFIX dev $LXCBR_NAME
-    fi
-
-    # Erase existing table/rules
-    echo "Deleting inet nat table..."
-    if $NFT list table inet nat >/dev/null 2>&1; then
-      $NFT delete table inet nat
-    fi
-    echo "Remember to create again the nat rules."
-    # Create nat table for IPv4 and IPv6
-    $NFT add table inet nat
-    # Add a prerouting chain for IPv4 and IPv6 NAT
-    $NFT add chain inet nat prerouting  '{ type nat hook prerouting priority 0 ; }'
-    # Add a postrouting chain for IPv4 and IPv6 NAT
-    $NFT add chain inet nat postrouting '{ type nat hook postrouting priority 100 ; }'
-
-    # NAT IPv4
-    # Add a masquerading rule for IPv4 (eth0 interface and 10.0.0.0/24 subnet)
-    # This will get the container to exit with the external ip address
-    $NFT add  rule inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip saddr ${LXCBR_NAT_NET}.0/$LXCBR_IPv4_PREFIX masquerade
-
-    # NAT66 IPv6
-    if [ "$IPv6" = "1" ]; then
-      # Add a masquerading rule for IPv6 (eth0 interface and fd00:dead:beef::/64 subnet)
-      # This will get the container to exit with the external ip address
-      $NFT add rule  inet nat postrouting oifname "$DEFAULT_ROUTE_DEVICE" ip6 saddr ${LXCBR_NAT_NET6}/$LXCBR_IPv6_PREFIX masquerade
     fi
   fi
 }
@@ -78,6 +34,7 @@ start()
 stop()
 {
   if ip link show type bridge |grep $LXCBR_NAME 1>/dev/null 2>/dev/null ; then
+    echo "Stopping $LXCBR_NAME ..."
     ip link set dev $LXCBR_NAME down
     ip link delete $LXCBR_NAME type bridge
   else

@@ -1,5 +1,12 @@
 # Changelog
 
+- Dec 28, 2026
+  - rc.lxc-bridge reviewed. Now it only brings up the bridge.
+  - rc.firewall-nat renamed to rc.lxc-network.
+  - rc.lxc-network handles forwarding for both ipv4/ipv6, Proxy NDP IPv6,
+    Routing of public IPv6, nat.
+  - added an example script rc.lxc-nat_example 
+
 - Dec 14, 2026
   - DOMAIN variable grabbed from hostname command in my_lxc-common
   - several fixes in lxc-my_template
