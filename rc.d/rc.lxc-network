@@ -2,7 +2,7 @@
 
 # Load network configuration
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-. "$SCRIPT_DIR/lxc-network.conf"
+. "$SCRIPT_DIR/rc.lxc-network.conf"
 
 
 start() {
@@ -18,7 +18,7 @@ start() {
     echo 1 > /proc/sys/net/ipv6/conf/$DEFAULT_ROUTE_DEVICE/proxy_ndp
 
     echo "Configure public IPv6 addresses for containers..."
-    for ID in $LXCBR_IPv6_HOSTS; do
+    for ID in "${LXCBR_IPv6_HOSTS[@]}"; do
       IP6="${LXCBR_PUBLIC6}${ID}"
 
       ip -6 route replace "$IP6/128" dev "$LXCBR_NAME"

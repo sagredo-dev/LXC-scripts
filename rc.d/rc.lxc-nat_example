@@ -2,7 +2,7 @@
 
 # Load network configuration
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-. "$SCRIPT_DIR/lxc-network.conf"
+. "$SCRIPT_DIR/rc.lxc-network.conf"
 
 
 HTTPS_IP="${LXCBR_NET4}.1"
