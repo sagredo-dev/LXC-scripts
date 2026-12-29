@@ -16,6 +16,12 @@ NS_PORT=53
 
 # --------------------------------------------------------------------------
 
+# Check if the NAT table and prerouting chain exist
+if ! "$NFT" list chain inet nat prerouting >/dev/null 2>&1; then
+  echo "NAT table or prerouting chain not initialized"
+  return 1
+fi
+
 # nat $PORT $DESTINATION_IP $MESSAGE
 nat() {
   if [ "$3" = "" ]; then
@@ -40,6 +46,11 @@ nat() {
 
 # nat6 $PORT $DESTINATION_IP $MESSAGE
 nat6() {
+  if [ "$IPv6_NAT" = "0" ]; then
+    echo "IPv6_NAT is disabled"
+    return 1
+  fi
+
   if [ "$3" = "" ]; then
     echo "Missing Message"
     exit 1
