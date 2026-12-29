@@ -16,6 +16,52 @@ NS_PORT=53
 
 # --------------------------------------------------------------------------
 
+# nat $PORT $DESTINATION_IP $MESSAGE
+nat() {
+  if [ "$3" = "" ]; then
+    echo "Missing Message"
+    exit 1
+  else echo IPv4: $3
+  fi
+
+  if [ "$1" = "" ]; then
+    echo "Missing PORT"
+    exit 1
+  fi
+
+  if [ "$2" = "" ]; then
+    echo "Missing destination IP"
+    exit 1
+  fi
+
+  $NFT add rule inet nat prerouting ip saddr != $VNET tcp dport $1 counter dnat to $2
+  $NFT add rule inet nat prerouting ip saddr != $VNET udp dport $1 counter dnat to $2
+}
+
+# nat6 $PORT $DESTINATION_IP $MESSAGE
+nat6() {
+  if [ "$3" = "" ]; then
+    echo "Missing Message"
+    exit 1
+  else echo IPv6: $3
+  fi
+
+  if [ "$1" = "" ]; then
+    echo "Missing PORT"
+    exit 1
+  fi
+
+  if [ "$2" = "" ]; then
+    echo "Missing destination IP"
+    exit 1
+  fi
+
+  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 tcp dport $1 counter dnat to $2
+  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 udp dport $1 counter dnat to $2
+}
+
+# --------------------------------------------------------------------------
+
 # HTTPS
 nat $HTTPS_PORT $HTTPS_IP "Natting https port $HTTPS_PORT to $HTTPS_IP..."
 

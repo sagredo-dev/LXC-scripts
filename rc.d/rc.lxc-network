@@ -5,104 +5,141 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 . "$SCRIPT_DIR/lxc-network.conf"
 
 
-# Enable IPv4 forwarding
-echo 1 > /proc/sys/net/ipv4/ip_forward
+start() {
+  echo "Enable IPv4 forwarding..."
+  echo 1 > /proc/sys/net/ipv4/ip_forward
 
-# IPv6 forwarding and routing
-if [ "$IPv6" = "1" ]; then
-  # Enable IPv6 forwarding
-  echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
+  # IPv6 forwarding and routing
+  if [ "$IPv6" = "1" ]; then
+    echo "Enable IPv6 forwarding..."
+    echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
 
-  # Enable NDP proxy on the external interface
-  echo 1 > /proc/sys/net/ipv6/conf/$DEFAULT_ROUTE_DEVICE/proxy_ndp
+    echo "Enable NDP proxy on the external interface..."
+    echo 1 > /proc/sys/net/ipv6/conf/$DEFAULT_ROUTE_DEVICE/proxy_ndp
 
-  # Configure public IPv6 addresses for containers
-  for ID in $LXCBR_IPv6_HOSTS; do
-    IP6="${LXCBR_PUBLIC6}${ID}"
+    echo "Configure public IPv6 addresses for containers..."
+    for ID in $LXCBR_IPv6_HOSTS; do
+      IP6="${LXCBR_PUBLIC6}${ID}"
 
-    ip -6 route replace "$IP6/128" dev "$LXCBR_NAME"
-    ip -6 neigh replace proxy "$IP6" dev "$DEFAULT_ROUTE_DEVICE"
-  done
-fi
+      ip -6 route replace "$IP6/128" dev "$LXCBR_NAME"
+      ip -6 neigh replace proxy "$IP6" dev "$DEFAULT_ROUTE_DEVICE"
+    done
+  fi
 
+  # ------- nftables init
 
-# ------- nftables init
+  if ! $NFT list table inet nat >/dev/null 2>&1; then
+    echo "Create inet nat table..."
+    $NFT add table inet nat
+  fi
 
-# Create inet nat table
-if ! $NFT list table inet nat >/dev/null 2>&1; then
-  $NFT add table inet nat
-fi
+  if $NFT list chain inet nat prerouting >/dev/null 2>&1; then
+    echo "Flushing prerouting chain..."
+    $NFT flush chain inet nat prerouting
+  else
+    echo "Creating prerouting chain..."
+    $NFT add chain inet nat prerouting '{ type nat hook prerouting priority 0; }'
+  fi
 
-# Create or flush PREROUTING chain
-if $NFT list chain inet nat prerouting >/dev/null 2>&1; then
-  $NFT flush chain inet nat prerouting
-else
-  $NFT add chain inet nat prerouting '{ type nat hook prerouting priority 0; }'
-fi
-
-# Create or flush POSTROUTING chain
-if $NFT list chain inet nat postrouting >/dev/null 2>&1; then
-  $NFT flush chain inet nat postrouting
-else
-  $NFT add chain inet nat postrouting '{ type nat hook postrouting priority 100; }'
-fi
-
+  if $NFT list chain inet nat postrouting >/dev/null 2>&1; then
+    echo "Flushing postrouting chain..."
+    $NFT flush chain inet nat postrouting
+  else
+    echo "Creating postrouting chain..."
+    $NFT add chain inet nat postrouting '{ type nat hook postrouting priority 100; }'
+  fi
 
 # ----------- masquerading
 
-# NAT IPv4
-$NFT add rule inet nat postrouting \
-  ip saddr "$VNET" \
-  oifname "$DEFAULT_ROUTE_DEVICE" masquerade
-
-# NAT66 IPv6
-if [ "$IPv6" = "1" ] && [ "$IPv6_NAT" = "1" ]; then
+  echo "Creating rule for IPv4 natting..."
   $NFT add rule inet nat postrouting \
-    ip6 saddr "$VNET6" \
+    ip saddr "$VNET" \
     oifname "$DEFAULT_ROUTE_DEVICE" masquerade
-fi
 
-
-# nat $PORT $DESTINATION_IP $MESSAGE
-function nat() {
-  if [ "$3" = "" ]; then
-    echo "Missing Message"
-    exit 1
-  else echo IPv4: $3
+  # NAT66 IPv6
+  if [ "$IPv6" = "1" ] && [ "$IPv6_NAT" = "1" ]; then
+    echo "Creating rule for IPv6 natting (NAT66)..."
+    $NFT add rule inet nat postrouting \
+      ip6 saddr "$VNET6" \
+      oifname "$DEFAULT_ROUTE_DEVICE" masquerade
   fi
-
-  if [ "$1" = "" ]; then
-    echo "Missing PORT"
-    exit 1
-  fi
-
-  if [ "$2" = "" ]; then
-    echo "Missing destination IP"
-    exit 1
-  fi
-
-  $NFT add rule inet nat prerouting ip saddr != $VNET tcp dport $1 counter dnat to $2
-  $NFT add rule inet nat prerouting ip saddr != $VNET udp dport $1 counter dnat to $2
 }
 
-# nat6 $PORT $DESTINATION_IP $MESSAGE
-function nat6() {
-  if [ "$3" = "" ]; then
-    echo "Missing Message"
-    exit 1
-  else echo IPv6: $3
+stop()
+{
+  # Remove IPv6 routes and proxy NDP entries
+  if [ "$IPv6" = "1" ]; then
+    echo "Removing public IPv6 routes and NDP proxy entries..."
+
+    for ID in $LXCBR_IPv6_HOSTS; do
+      IP6="${LXCBR_PUBLIC6}${ID}"
+
+      ip -6 route del "$IP6/128" dev "$LXCBR_NAME" 2>/dev/null
+      ip -6 neigh del proxy "$IP6" dev "$DEFAULT_ROUTE_DEVICE" 2>/dev/null
+    done
   fi
 
-  if [ "$1" = "" ]; then
-    echo "Missing PORT"
-    exit 1
+  # Remove nftables NAT table
+  if $NFT list table inet nat >/dev/null 2>&1; then
+    echo "Removing inet nat table..."
+    $NFT delete table inet nat
   fi
-
-  if [ "$2" = "" ]; then
-    echo "Missing destination IP"
-    exit 1
-  fi
-
-  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 tcp dport $1 counter dnat to $2
-  $NFT add rule inet nat prerouting ip6 saddr != $VNET6 udp dport $1 counter dnat to $2
 }
+
+
+status()
+{
+  echo "IPv4 forwarding:"
+  sysctl net.ipv4.ip_forward
+
+  echo
+  echo "IPv6 forwarding:"
+  if [ "$IPv6" = "1" ]; then
+    sysctl net.ipv6.conf.all.forwarding
+    sysctl net.ipv6.conf."$DEFAULT_ROUTE_DEVICE".proxy_ndp
+
+    echo
+    echo "IPv6 routes:"
+    for ID in $LXCBR_IPv6_HOSTS; do
+      IP6="${LXCBR_PUBLIC6}${ID}"
+      ip -6 route show "$IP6/128"
+    done
+
+    echo
+    echo "NDP proxy entries:"
+    for ID in $LXCBR_IPv6_HOSTS; do
+      IP6="${LXCBR_PUBLIC6}${ID}"
+      ip -6 neigh show proxy "$IP6" dev "$DEFAULT_ROUTE_DEVICE"
+    done
+  else
+    echo "IPv6 disabled."
+  fi
+
+  echo
+  echo "NAT rules:"
+  if $NFT list table inet nat >/dev/null 2>&1; then
+    $NFT list table inet nat
+  else
+    echo "inet nat table not found."
+  fi
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart)
+    restart
+    ;;
+  status)
+    status
+    ;;
+  *)
+    echo
+    echo "  Usage: $0 start|stop|restart|status"
+    echo
+    ;;
+esac

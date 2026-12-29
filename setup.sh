@@ -58,7 +58,7 @@ install_bin() {
   for file in bin/my*; do
     install -m 755 "$file" ${BINDIR}/
   done
-  chmod -x ${BINDIR}/my_cgroup-common ${BINDIR}/my_lxc-common
+  chmod -x ${BINDIR}/*-common
 }
 
 install_conf() {
@@ -118,7 +118,7 @@ install_lxc_template() {
 }
 
 install_rc() {
-  for file in lxc-templates/*; do
+  for file in rc.d/*; do
     install -m 755 "$file" $RCD_DIR
   done
   chmod -x $RCD_DIR/*.conf
