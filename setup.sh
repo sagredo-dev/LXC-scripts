@@ -41,7 +41,7 @@ check_file() {
         return 0
         ;;
       *)
-        echo "File $FILE already existing, skipping"
+        echo "File $FILE already exists, skipping"
         return 1
         ;;
     esac
