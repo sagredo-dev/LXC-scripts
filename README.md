@@ -118,7 +118,7 @@ If you want to use the scripts for this configuration refer to the main branch o
 
 If you are a Slackware user and you are looking for unprivileged containers documentation, you should start by reading the [Christoph Willing's guide](https://www.chriswilling.com/lxc/setup-unpriv-slackware.html). Thanks to him I migrated from `Linux-VServer`, which is no longer maintained. The Cristoph Willing's guide explains in detail how to use libcgroup to run unprivileged containers and it's the starting point on this topic.
 
-Also the [Stéphane Graber's articles](https://stgraber.org/2014/01/17/lxc-1-0-unprivileged-containers/) and the official documentation here are a suitable reading at the beginning.
+Also the [Stéphane Graber's articles](https://stgraber.org/2014/01/17/lxc-1-0-unprivileged-containers/) and the official documentation [here](https://linuxcontainers.org/lxc/getting-started/) are a suitable reading at the beginning.
 
 Credits for the `cgroup v2` and limits stuff with `LXC-7` go to 0XBF, which I would like to thank for explaining me how they exactly work and also for writing  examples of code on [LinuxQuestions.org](https://www.linuxquestions.org/questions/slackware-14/slackware-cgroup-v1-and-lxc-7-0-0-a-4175766824/page2.html#post6651046).
 
