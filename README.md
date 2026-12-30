@@ -1,4 +1,4 @@
-# My LXC scripts for Slackware Linux
+# My scripts for LXC on Slackware Linux
 
 A common use of the [LXC](https://linuxcontainers.org/) containers is to isolate services like `sql`, `ftp`, `httpd`, mail etc. in an host server where the only user who will ever login is root. In this case, handling the unprivileged containers can be quite annoying.
 
