@@ -1,12 +1,20 @@
 # `lxc-admin` - `LXC` scripts for `Slackware Linux`
 
+This is a set of scripts to manage `LXC` containers on `Slackware Linux`. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
+
+The main branch of this repo has been built for `Slackware-current` (16.0 to be). It will be released as soon as the next stable version of `Slackware` will be out.
+
+To have a working set of scripts for `Slackware` 15.0 refer to the [1.04-lxc4-cgroup1 branch](https://github.com/sagredo-dev/lxc-admin/tree/1.04-lxc4-cgroup1) (v. 1.0.4).
+
+## What is `lxc-admin` for?
+
 A common use of the [LXC](https://linuxcontainers.org/) containers is to isolate services like `sql`, `ftp`, `httpd`, mail etc. in an host server where the only user who will ever login is root. In this case, handling the unprivileged containers can be quite annoying.
 
 First of all, you would like to have all the containers' filesystems inside the same directory, let's say _/lxc_, while `LXC` installs them in the _$HOME/.local/share/lxc_ directory of the container's owner user. In addition, root has to administer a container as its owner user (i.e. using `sudo -u <user>`), by defining the configuration file and other parameters by means of a long command to type and remember. If you have many unprivileged containers and have to perform tasks like `start/stop/attach` frequently, your patience will come to an end very quickly.
 
 This is the reason why at a certain point I started to write my own wrapper scripts for the most common `LXC` commands. Nothing special, but it seems that no one has published any tools to simplify the `LXC` common tasks with unprivileged containers, so it may be worth posting here what I have done.
 
-## Usage examples
+### Usage examples
 
 Running `lxc-ls` as root shows all the unprivileged containers as stopped even when they are running:
 
@@ -96,23 +104,21 @@ my_lxc-create -n <container_name> -i 10.0.0.22
 
 I'll show also below how to install all of your containers (unprivileged included!) in the same directory, say _/lxc_, rather than installing each one in the owner's home directory.
 
-## Which distro?
+## Which configuration?
 
 My wrapper scripts will work both for privileged containers (owned by root itself) and unprivileged containers. I wrote them for my Slackware linux distro, but I think that they can be useful for any other Linux flavors, as they can be easily adapted.
 
 This is the configuration where I tested my scripts:
 
-- `Slackware Linux` 15.0
-- `LXC` 4.0.11
-- `libcgroup` 0.41
-
-I recently managed to build wrapper scripts for the following configuration as well (_main_ branch):
-
 - `Slackware-current` (16.0 to be)
 - `LXC` 6.0.6 / 7.0
 - `libcgroup-3.2.0` (`cgroup2`)
 
-If you want to use the scripts for this configuration refer to the main branch of my github.
+[1.04-lxc4-cgroup1 branch](https://github.com/sagredo-dev/lxc-admin/tree/1.04-lxc4-cgroup1) (v. 1.0.4) works with the following configuration:
+
+- `Slackware Linux` 15.0
+- `LXC` 4.0.11
+- `libcgroup` 0.41
 
 ## Credits
 
@@ -124,8 +130,16 @@ Credits for the `cgroup v2` and limits stuff with `LXC-7` go to 0XBF, which I wo
 
 A special credit is addressed to Matteo Bernardini (Ponce) for his great support to the `Slackware` community, not only concerning `LXC`.
 
+## Installation
+
+Just run the following
+
+```
+./setup.sh
+```
+
+A `Slackbuild` is on the way.
+
 ## More info and support
 
-The howto concerning this stuff is available [in my blog](https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html). Post there issues and support request.
-
----
+The complete howto concerning this stuff is available [in my blog](https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html). Post there issues and support request.
