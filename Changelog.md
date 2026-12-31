@@ -1,6 +1,7 @@
 # Changelog
 
 - Dec 28, 2026
+  - Project renamed to "lxc-admin"
   - rc.lxc-bridge reviewed. Now it only brings up the bridge.
   - rc.firewall-nat renamed to rc.lxc-network.
   - rc.lxc-network handles forwarding for both ipv4/ipv6, Proxy NDP IPv6,
