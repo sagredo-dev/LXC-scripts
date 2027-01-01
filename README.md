@@ -1,6 +1,6 @@
-# `lxc-admin` - `LXC` scripts for `Slackware Linux`
+# `lxcMyAdmin` - `LXC` administration scripts for `Slackware Linux`
 
-This is a set of scripts to manage `LXC` containers on `Slackware Linux`. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
+`lxcMyAdmin` is a set of scripts to manage `LXC` containers on `Slackware Linux`. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
 
 The main branch of this repo has been built for `Slackware-current` (16.0 to be). It will be released as soon as the next stable version of `Slackware` will be out.
 
@@ -120,6 +120,17 @@ This is the configuration where I tested my scripts:
 - `LXC` 4.0.11
 - `libcgroup` 0.41
 
+## Installation
+
+Just run the following
+
+```
+./setup.sh
+```
+
+A `Slackbuild` is on the way.
+
+
 ## Credits
 
 If you are a Slackware user and you are looking for unprivileged containers documentation, you should start by reading the [Christoph Willing's guide](https://www.chriswilling.com/lxc/setup-unpriv-slackware.html). Thanks to him I migrated from `Linux-VServer`, which is no longer maintained. The Cristoph Willing's guide explains in detail how to use libcgroup to run unprivileged containers and it's the starting point on this topic.
@@ -130,15 +141,6 @@ Credits for the `cgroup v2` and limits stuff with `LXC-7` go to 0XBF, which I wo
 
 A special credit is addressed to Matteo Bernardini (Ponce) for his great support to the `Slackware` community, not only concerning `LXC`.
 
-## Installation
-
-Just run the following
-
-```
-./setup.sh
-```
-
-A `Slackbuild` is on the way.
 
 ## More info and support
 
