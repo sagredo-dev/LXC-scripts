@@ -3,12 +3,14 @@
 # setup script by Roberto Puzzanghera https://notes.sagredo.eu
 # more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
 
+# Fine tuning of the installation directories:
+
 # Where to install the containers
 LXCDIR=${LXCDIR:-/lxc}
 # Where to install the binaries
 BINDIR=${BINDIR:-/usr/local/bin}
-# Where to install rc.lxc-bridge
-RCD_DIR=${RCD_DIR:-/usr/local/etc/rc.d}
+# Where to install rc.* files like rc.lxc-bridge and rc.lxc-network
+RCDIR=${RCDIR:-/usr/local/etc/rc.d}
 # lxc.conf path
 LXC_CONF=${LXC_CONF:-/etc/lxc/lxc.conf}
 
@@ -83,9 +85,9 @@ install_conf() {
     echo "lxc.lxcpath = ${LXCDIR}" >> "$LXC_CONF"
   fi
 
-  # install all files in conf/ dir
-  for file in conf/*; do
-    if check_file $file; then
+  # install lxc-common.conf in conf/ dir
+  file = "conf/lxc-common.conf"
+  if check_file $file; then
       cp "$file" /etc/lxc/
     fi
   done
@@ -118,10 +120,19 @@ install_lxc_template() {
 }
 
 install_rc() {
-  for file in rc.d/*; do
-    install -m 755 "$file" $RCD_DIR
+  # run scripts rc.*
+  for file in rc.d/rc.*; do
+    install -m 755 "$file" $RCDIR
   done
-  chmod -x $RCD_DIR/*.conf
+  # Configuration file
+  for file in rc.d/*.conf; do
+    install -m 644 "$file" $RCDIR
+  done
+  # Prepare a default file for overrides
+  file = "rc.d/rc.lxc-network.default"
+  if check_file "$file"; then
+    install -m 644 "$file" /etc/default/lxc-network
+  fi
 }
 
 install_uidmapshift() {

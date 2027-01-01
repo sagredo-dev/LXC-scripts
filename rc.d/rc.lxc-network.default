@@ -1,0 +1,57 @@
+#!/bin/bash
+#
+# Overrides configuration file rc.lxc-network.conf
+#
+# Set up a NAT/NAT66 network hanging off a bridge.
+#
+# Set IPv6_NAT=1 to enable NAT for IPv6, if you have a /128 prefix and cannot use more
+# than 1 single IPv6 address
+#
+# Below, set LXCBR_NAME to desired bridge interface name
+#        set LXCBR_NET4 for desired network address for IPv4
+#        set LXCBR_NET6 for desired network address for IPv6
+
+# Should get something like eth0
+# DEFAULT_ROUTE_DEVICE="eth0"
+
+# External IPv4
+# EXT_IP="1.2.3.4"
+
+# External IPv6
+# EXT_IP6="2000:3000:4000:aaaa::1"
+
+# Public IPv6 prefix
+# LXCBR_PUBLIC6="2000:3000:4000:aaaa::"
+
+# bridge name
+# LXCBR_NAME="lxcbr0"
+
+# bridge interface for IPv4
+# LXCBR_NET4="10.0.0"
+# LXCBR_IPv4="10.0.0.1"
+# LXCBR_IPv4_PREFIX="24"
+# VNET="10.0.0.0/24"
+
+# bridge interface for IPv6
+# LXCBR_NET6="fd00:dead:beef::"
+# LXCBR_IPv6="fd00:dead:beef::1"
+# LXCBR_IPv6_PREFIX="64"
+# VNET6="fd00:dead:beef::/64"
+
+# setup IPv6 forwarding
+# IPv6=1
+
+# Public IPv6 host IDs assigned to LXC containers.
+#
+# Each ID is appended to LXCBR_PUBLIC6 to build the public IPv6 address.
+# The resulting addresses are configured with a /128 route through the
+# LXC bridge and a corresponding Proxy NDP entry on the external interface.
+#
+# Example: LXCBR_PUBLIC6="2001:41d0:303:be67::"
+#          LXCBR_IPv6_HOSTS=(4 10 21)
+#
+# Leave empty if no public IPv6 addresses are assigned to containers.
+# LXCBR_IPv6_HOSTS=(4 10 21)
+
+# disable nat6 if we have external IPv6 available for all containers (prefix /64)
+# IPv6_NAT=0
