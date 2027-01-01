@@ -101,7 +101,7 @@ install_slackpkg_templates() {
 
   for file in slackpkg-templates/*; do
     if check_file "$file"; then
-      install -m 755 "$file" /etc/slackpkg/templates/
+      install -m 644 "$file" /etc/slackpkg/templates/
     fi
   done
 }
