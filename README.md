@@ -1,6 +1,6 @@
-# `lxcMyAdmin` - `LXC` administration scripts for `Slackware Linux`
+# `lxcMyAdmin` - `LXC` administration scripts
 
-`lxcMyAdmin` is a set of scripts to manage `LXC` containers on `Slackware Linux`. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
+`lxcMyAdmin` is a set of scripts to manage `LXC` containers. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
 
 The main branch of this repo has been built for `Slackware-current` (16.0 to be). It will be released as soon as the next stable version of `Slackware` will be out.
 
