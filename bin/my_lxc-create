@@ -22,7 +22,7 @@ SLACKPKG_TEMPLATE=${SLACKPKG_TEMPLATE:-15.0}
 
 # lxc template. Use "slackware" to load /usr/share/lxc/templates/lxc-slackware
 # Use "download" to download an image (net config and other options ignored in that case)
-LXC_TEMPLATE=${LXC_TEMPLATE:-my_template}
+LXC_TEMPLATE=${LXC_TEMPLATE:-my_slackware}
 
 # Release
 RELEASE=${RELEASE:-15.0}

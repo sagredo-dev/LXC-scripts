@@ -1,7 +1,12 @@
 #!/bin/bash
 #
-# setup script by Roberto Puzzanghera https://notes.sagredo.eu
+# Setup script by Roberto Puzzanghera https://notes.sagredo.eu
 # more info here https://notes.sagredo.eu/lxc-scripts-280/wrapper-scripts-for-lxc-unprivileged-containers-258.html
+#
+# This setup is particularly well-suited for distributions other than Slackware
+#
+###############################################################################
+
 
 # Fine tuning of the installation directories:
 
@@ -86,14 +91,16 @@ install_conf() {
   fi
 
   # install lxc-common.conf in conf/ dir
-  file = "conf/lxc-common.conf"
-  if check_file $file; then
-      cp "$file" /etc/lxc/
-    fi
-  done
+  file="conf/lxc-common.conf"
+  if check_file "$file"; then
+    install -m 644 "$file" /etc/lxc/
+  fi
 }
 
 install_slackpkg_templates() {
+  # return if we are not in slackware
+  [ ! -f "/etc/slackware-version" ] || return
+
   if [ ! -d "/etc/slackpkg/templates" ]; then
     echo "ERROR: slackpkg not installed. Aborting."
     exit 1
@@ -129,14 +136,14 @@ install_rc() {
     install -m 644 "$file" $RCDIR
   done
   # Prepare a default file for overrides
-  file = "rc.d/rc.lxc-network.default"
+  file="rc.d/rc.lxc-network.default.conf"
   if check_file "$file"; then
     install -m 644 "$file" /etc/default/lxc-network
   fi
 }
 
 install_uidmapshift() {
-  cc bin/uidmapshift.c -o ${BINDIR}/uidmapshift
+  cc -O2 -g bin/uidmapshift.c -o ${BINDIR}/uidmapshift
 }
 
 # run
