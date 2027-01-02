@@ -1,10 +1,12 @@
 # `lxcMyAdmin` - `LXC` administration scripts
 
-`lxcMyAdmin` is a set of scripts to manage `LXC` containers. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered. The package contains `slackpkg` templates for the containers.
+`lxcMyAdmin` is a set of scripts to manage `LXC` containers. It contains scripts to execute common tasks with containers (create/destroy, start/stop, attach and so on) and to build the bridge and the network for `LXC`. Support for unprivileged containers and `cgroup v2` is covered.  
+The package contains `slackpkg` templates for the containers (not installed if the distribution is not `Slackware`).
 
-The main branch of this repo has been built for `Slackware-current` (16.0 to be). It will be released as soon as the next stable version of `Slackware` will be out.
+The main branch of this repo has been built for `LXC` v7 and `cgroup` v1 (tested with `Slackware-current`).
 
-To have a working set of scripts for `Slackware` 15.0 refer to the [1.04-lxc4-cgroup1 branch](https://github.com/sagredo-dev/lxc-admin/tree/1.04-lxc4-cgroup1) (v. 1.0.4).
+To have a working set of scripts for `LXC` v4 and `cgroup` v1 (tested with `Slackware` 15.0) refer to the [1.04-lxc4-cgroup1 branch](https://github.com/sagredo-dev/lxc-admin/tree/1.04-lxc4-cgroup1) (v. 1.0.4).
+
 
 ## What is `lxc-admin` for?
 
@@ -13,6 +15,7 @@ A common use of the [LXC](https://linuxcontainers.org/) containers is to isolat
 First of all, you would like to have all the containers' filesystems inside the same directory, let's say _/lxc_, while `LXC` installs them in the _$HOME/.local/share/lxc_ directory of the container's owner user. In addition, root has to administer a container as its owner user (i.e. using `sudo -u <user>`), by defining the configuration file and other parameters by means of a long command to type and remember. If you have many unprivileged containers and have to perform tasks like `start/stop/attach` frequently, your patience will come to an end very quickly.
 
 This is the reason why at a certain point I started to write my own wrapper scripts for the most common `LXC` commands. Nothing special, but it seems that no one has published any tools to simplify the `LXC` common tasks with unprivileged containers, so it may be worth posting here what I have done.
+
 
 ### Usage examples
 
@@ -104,9 +107,12 @@ my_lxc-create -n <container_name> -i 10.0.0.22
 
 I'll show also below how to install all of your containers (unprivileged included!) in the same directory, say _/lxc_, rather than installing each one in the owner's home directory.
 
-## Which configuration?
 
-My wrapper scripts will work both for privileged containers (owned by root itself) and unprivileged containers. I wrote them for my Slackware linux distro, but I think that they can be useful for any other Linux flavors, as they can be easily adapted.
+
+## Which distro?
+
+`lxcMyAdimn` work both for privileged containers (owned by root itself) and unprivileged containers.
+It is tested with my `Slackware Linux` distro, but I think that it can be useful for any other Linux flavors, as they can be easily adapted.
 
 This is the configuration where I tested my scripts:
 
@@ -120,15 +126,18 @@ This is the configuration where I tested my scripts:
 - `LXC` 4.0.11
 - `libcgroup` 0.41
 
+
 ## Installation
 
-Just run the following
+Just run the following to install everything in _/usr/local_. To install elsewhere just edit _setup.sh_.
 
 ```
 ./setup.sh
 ```
 
-A `Slackbuild` is on the way.
+`Slackware` users can find a `Slackbuild` in the _slackbuild_ directory.
+
+Network settings like IP addresses and the root device (eth0) are guessed on the fly, but you can change them in _/etc/default/lxc-network_.
 
 
 ## Credits
