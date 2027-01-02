@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+          |-----handy-ruler------------------------------------------------------|
+lxcMyAdmin: lxcMyAdmin (Scripts for administration of LXC containers)
+lxcMyAdmin:
+lxcMyAdmin: lxcMyAdmin is a set of scripts to manage LXC containersx.
+lxcMyAdmin: It contains scripts to execute common tasks with containers
+lxcMyAdmin: (create/destroy, start/stop, attach and so on) and to build the
+lxcMyAdmin: bridge and the network for LXC. Support for unprivileged containers
+lxcMyAdmin: and cgroup v2 is covered. The package contains slackpkg templates
+lxcMyAdmin: for the containers and a modified lxc template for Slackware.
+lxcMyAdmin:
+lxcMyAdmin: Homepage: https://github.com/sagredo-dev/lxcMyAdmin
+lxcMyAdmin:

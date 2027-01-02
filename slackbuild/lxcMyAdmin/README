@@ -1,0 +1,10 @@
+lxcMyAdmin is a set of scripts to manage LXC containers.
+
+It contains scripts to execute common tasks with containers
+(create/destroy, start/stop, attach and so on) and to build
+the bridge and the network for LXC.
+
+Support for unprivileged containers and cgroup v2 is covered. 
+
+The package contains slackpkg templates for the containers
+and a modified lxc template for Slackware.
